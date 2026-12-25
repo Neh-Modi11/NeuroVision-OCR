@@ -760,3 +760,39 @@ No open-source license has currently been specified for this repository. All rig
 ⸻
 
 NeuroVision-OCR — Making Handwritten Digit Recognition More Explainable, Interactive, and Intelligent.
+
+Application Screenshots
+
+NeuroVision-OCR provides multiple visualization modes for analyzing handwritten digit predictions. The following screenshots demonstrate the model's output using three different handwritten number inputs.
+
+ 1. Recognition of Number 38
+
+**Input:** 38
+
+| Bar Graph | Pie / Donut Chart | Histogram / Area |
+|:---:|:---:|:---:|
+| ![38 Bar Graph](screenshots/digit-38-bar.png) | ![38 Pie Chart](screenshots/digit-38-pie.png) | ![38 Histogram](screenshots/digit-38-histogram.png) |
+
+ 2. Recognition of Number 47
+
+**Input:** 47
+
+| Bar Graph | Pie / Donut Chart | Histogram / Area |
+|:---:|:---:|:---:|
+| ![47 Bar Graph](screenshots/digit-47-bar.png) | ![47 Pie Chart](screenshots/digit-47-pie.png) | ![47 Histogram](screenshots/digit-47-histogram.png) |
+
+ 3. Recognition of Number 72
+
+**Input:** 72
+
+| Bar Graph | Pie / Donut Chart | Histogram / Area |
+|:---:|:---:|:---:|
+| ![72 Bar Graph](screenshots/digit-72-bar.png) | ![72 Pie Chart](screenshots/digit-72-pie.png) | ![72 Histogram](screenshots/digit-72-histogram.png) |
+
+ Visualization Highlights
+
+- **Bar Graph:** Displays the prediction probabilities for digits 0–9.
+- **Pie / Donut Chart:** Provides a proportional view of the probability distribution.
+- **Histogram / Area Chart:** Shows the distribution of prediction probabilities across digit classes.
+
+These visualizations help demonstrate the model's classification behaviour and provide different ways to interpret prediction results.
