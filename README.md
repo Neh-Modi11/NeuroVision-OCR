@@ -10,7 +10,7 @@ Beyond basic digit classification, the system integrates Grad-CAM explainability
 
 The project provides an interactive environment for understanding how deep learning models recognize handwritten digits, visualize their predictions, and evaluate their behavior under different image conditions.
 
-⸻
+
 
 1. Project Overview
 
@@ -33,7 +33,6 @@ Main Objectives
 * Collect user corrections for future model improvement.
 * Evaluate model robustness under different image conditions.
 
-⸻
 
 2. Key Features
 
@@ -99,7 +98,6 @@ The application displays:
 * Grad-CAM visualization.
 * Probability distribution for all ten classes.
 
-⸻
 
 3. Technology Stack
 
@@ -126,7 +124,6 @@ Development Environment
 * GitHub
 * Windows / macOS / Linux
 
-⸻
 
 4. System Architecture
 
@@ -308,7 +305,6 @@ Important Deep Learning Concepts
 * Fully Connected Layers: Learn relationships between extracted features.
 * Softmax: Converts model logits into class probabilities.
 
-⸻
 
 6. Dataset Information
 
@@ -335,7 +331,6 @@ The training pipeline applies random affine transformations to improve robustnes
 
 The images are converted into tensors and normalized using the MNIST mean and standard deviation.
 
-⸻
 
 7. Image Preprocessing Pipeline
 
@@ -355,7 +350,6 @@ The system performs the following operations:
 
 The resulting tensor is passed to the trained CNN model for prediction.
 
-⸻
 
 8. Grad-CAM Explainability
 
@@ -375,7 +369,6 @@ In this project:
 
 This visualization helps users understand which image regions influenced the model’s classification.
 
-⸻
 
 9. Uncertainty Measurement
 
@@ -394,7 +387,6 @@ Where:
 
 Entropy complements the confidence score when analyzing model predictions.
 
-⸻
 
  10. Project Directory Structure
 
@@ -508,7 +500,6 @@ This installs the required packages, including:
 * Pillow
 * Pydantic
 
-⸻
 
 12. Model Training
 
@@ -555,7 +546,6 @@ This checkpoint is loaded by the FastAPI backend when the application starts.
 
 Important: Training is required when the model checkpoint is unavailable or when you want to generate a new trained model.
 
-⸻
 
 13. Running the Application
 
@@ -584,7 +574,6 @@ Application Execution Workflow
 9. Experiment with noise, blur, rotation, and inversion.
 10. If the prediction is incorrect, submit the correct label using the feedback section.
 
-⸻
 
 14. API Documentation
 
@@ -631,7 +620,6 @@ http://127.0.0.1:8000/docs
 
 Use this interface to inspect and test available API endpoints.
 
-⸻
 
 15. Troubleshooting
 
@@ -680,7 +668,6 @@ Solution:
 * Avoid overlapping characters.
 * Use appropriate image dimensions.
 
-⸻
 
 16. Limitations
 
@@ -693,7 +680,6 @@ The current implementation has the following limitations:
 * Grad-CAM provides a visual explanation of model activation, not a guarantee that the prediction is correct.
 * Prediction confidence should not be interpreted as guaranteed real-world accuracy.
 
-⸻
 
 17. Future Enhancements
 
@@ -709,7 +695,6 @@ Potential future improvements include:
 * Deployment through cloud platforms.
 * Improved responsive interface and user experience.
 
-⸻
 
 18. Learning Outcomes
 
@@ -731,7 +716,6 @@ This project provides practical experience with:
 * Frontend and backend communication.
 * Git and GitHub version control.
 
-⸻
 
 19. Author
 
@@ -744,48 +728,78 @@ Interested in Artificial Intelligence, Machine Learning, Deep Learning, and Clou
 * GitHub: Neh-Modi11
 * Project Repository: NeuroVision-OCR
 
-⸻
 
 20. License
 
 No open-source license has currently been specified for this repository. All rights are reserved by the author unless a license is added.
 
-⸻
 
 NeuroVision-OCR — Making Handwritten Digit Recognition More Explainable, Interactive, and Intelligent.
 
-Application Screenshots
+## Application Screenshots
 
-NeuroVision-OCR provides multiple visualization modes for analyzing handwritten digit predictions. The following screenshots demonstrate the model's output using three different handwritten number inputs.
+NeuroVision-OCR provides three visualization modes for analyzing handwritten digit predictions.
 
- 1. Recognition of Number 38
+### 1. Recognition of Number 38
 
-**Input:** 38
-
-| Bar Graph | Pie / Donut Chart | Histogram / Area |
-|:---:|:---:|:---:|
-| ![38 Bar Graph](screenshots/digit-38-bar.png) | ![38 Pie Chart](screenshots/digit-38-pie.png) | ![38 Histogram](screenshots/digit-38-histogram.png) |
-
- 2. Recognition of Number 47
-
-**Input:** 47
+**Input: 38**
 
 | Bar Graph | Pie / Donut Chart | Histogram / Area |
 |:---:|:---:|:---:|
-| ![47 Bar Graph](screenshots/digit-47-bar.png) | ![47 Pie Chart](screenshots/digit-47-pie.png) | ![47 Histogram](screenshots/digit-47-histogram.png) |
+| ![38 Bar](screenshots/Screenshot%202026-12-25%20065121.png) | ![38 Pie](screenshots/Screenshot%202026-12-25%20065140.png) | ![38 Histogram](screenshots/Screenshot%202026-12-25%20065154.png) |
 
- 3. Recognition of Number 72
+### 2. Recognition of Number 47
 
-**Input:** 72
+**Input: 47**
 
 | Bar Graph | Pie / Donut Chart | Histogram / Area |
 |:---:|:---:|:---:|
-| ![72 Bar Graph](screenshots/digit-72-bar.png) | ![72 Pie Chart](screenshots/digit-72-pie.png) | ![72 Histogram](screenshots/digit-72-histogram.png) |
+| ![47 Bar](screenshots/Screenshot%202026-12-25%20065213.png) | ![47 Pie](screenshots/Screenshot%202026-12-25%20065229.png) | ![47 Histogram](screenshots/Screenshot%202026-12-25%20065249.png) |
 
- Visualization Highlights
+### 3. Recognition of Number 72
 
-- **Bar Graph:** Displays the prediction probabilities for digits 0–9.
-- **Pie / Donut Chart:** Provides a proportional view of the probability distribution.
-- **Histogram / Area Chart:** Shows the distribution of prediction probabilities across digit classes.
+**Input: 72**
+
+| Bar Graph | Pie / Donut Chart | Histogram / Area |
+|:---:|:---:|:---:|
+| ![72 Bar](screenshots/Screenshot%202026-12-25%20065305.png) | ![72 Pie](screenshots/Screenshot%202026-12-25%20065419.png) | ![72 Histogram](screenshots/Screenshot%202026-12-25%20065433.png) |
+
+### Visualization Highlights
+
+- **Bar Graph:** Displays prediction probabilities across digits 0–9.
+- **Pie / Donut Chart:** Represents the proportional probability distribution.
+- **Histogram / Area:** Visualizes probability variations across digit classes.
 
 These visualizations help demonstrate the model's classification behaviour and provide different ways to interpret prediction results.
+
+## Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend | FastAPI |
+| Machine Learning | PyTorch, CNN |
+| Image Processing | OpenCV, NumPy |
+| Explainability | Grad-CAM |
+| Frontend | HTML, JavaScript, Tailwind CSS |
+| Visualization | Chart.js |
+| Dataset | MNIST |
+
+## Key Features
+
+- Handwritten digit recognition using a PyTorch CNN.
+- Single-digit and multi-digit recognition modes.
+- Interactive drawing canvas and image upload.
+- Grad-CAM visualization for model explainability.
+- Prediction confidence and entropy measurement.
+- Probability distribution using bar, pie and histogram charts.
+- Active learning feedback collection for future model improvement.
+- Image transformation and stress testing using noise, blur and rotation.
+
+## Future Improvements
+
+- Improve recognition accuracy across diverse handwriting styles.
+- Enhance multi-digit segmentation and recognition.
+- Expand training datasets for better generalization.
+- Implement automated model retraining using validated feedback.
+- Optimize inference speed and overall application performance.
