@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroDigit Studio Pro — Handwritten AI Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #0f172a, #020617 65%);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-950">ND</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">NeuroDigit Studio <span class="text-cyan-400">Pro</span></h1>
+          <p class="text-xs text-slate-400">PyTorch CNN • Grad-CAM Explainability • Active Learning • Multi-Digit OCR</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span id="statusBadge" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Checking model...</span>
+        <span id="feedbackBadge" class="px-3 py-1 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-700/50">Corrections: 0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Drawing Canvas & Stress Controls -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="glass rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex gap-2">
+            <button id="modeSingleBtn" onclick="setMode('single')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Single Digit</button>
+            <button id="modeMultiBtn" onclick="setMode('multi')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Multi-Digit Sequence</button>
+          </div>
+          <button onclick="clearCanvas()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25">Clear</button>
+        </div>
+
+        <div class="relative rounded-xl overflow-hidden border-2 border-slate-700 bg-black flex items-center justify-center">
+          <canvas id="drawCanvas" width="380" height="280" class="w-full cursor-crosshair bg-black"></canvas>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3">
+          <button onclick="runPrediction()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 font-semibold text-sm shadow-lg transition">Analyze Drawing</button>
+          <label class="text-xs text-slate-400 flex items-center gap-2">
+            Brush
+            <input id="brushSize" type="range" min="8" max="28" value="18" class="w-20 accent-cyan-400" />
+          </label>
+        </div>
+
+        <!-- Upload image option -->
+        <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>Or upload a digit image:</span>
+          <input type="file" id="imageUpload" accept="image/*" class="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700" />
+        </div>
+      </div>
+
+      <!-- Stress Tester -->
+      <div class="glass rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-200">Live Drift & Stress Tester</h2>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="invertToggle" class="accent-cyan-400" /> Invert Colors
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="text-slate-400">Noise: <b id="noiseVal">0.0</b></span>
+            <input id="noiseSlider" type="range" min="0" max="0.3" step="0.05" value="0" class="w-full accent-indigo-400" oninput="noiseVal.textContent=this.value" />
+          </div>
+          <div>
+            <span class="text-slate-400">Blur: <b id="blurVal">0</b></span>
+            <input id="blurSlider" type="range" min="0" max="7" step="2" value="0" class="w-full accent-indigo-400" oninput="blurVal.textContent=this.value" />
+          </div>
+          <div>
+            <span class="text-slate-400">Rotate: <b id="rotVal">0°</b></span>
+            <input id="rotSlider" type="range" min="-35" max="35" step="5" value="0" class="w-full accent-indigo-400" oninput="rotVal.textContent=this.value+'°'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Prediction, Grad-CAM, Multi-Chart Analytics -->
+    <section class="lg:col-span-7 space-y-5">
+      <!-- Top Results Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Prediction</span>
+          <div id="predValue" class="text-6xl font-black text-cyan-400 my-2">—</div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div>Confidence: <span id="confValue" class="font-semibold text-white">—</span></div>
+            <div>Uncertainty (Entropy): <span id="entValue" class="font-semibold text-amber-300">—</span></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 flex flex-col items-center justify-center">
+          <span class="text-xs text-slate-400 mb-2">28×28 Model Input</span>
+          <img id="previewImg" class="w-28 h-28 rounded-lg bg-black border border-slate-700 object-contain" alt="Preprocessed preview" />
+        </div>
+
+        <div class="glass rounded-2xl p-4 flex flex-col items-center justify-center">
+          <span class="text-xs text-slate-400 mb-2">Grad-CAM Saliency Map</span>
+          <img id="gradcamImg" class="w-28 h-28 rounded-lg bg-black border border-slate-700 object-contain" alt="Grad-CAM heatmap" />
+        </div>
+      </div>
+
+      <!-- Multi-digit sequence panel (hidden in single mode) -->
+      <div id="multiPanel" class="hidden glass rounded-2xl p-5">
+        <h3 class="text-sm font-semibold mb-2">Detected Sequence</h3>
+        <div id="multiSequence" class="text-3xl font-bold text-emerald-400 tracking-widest mb-3">—</div>
+        <div id="multiCrops" class="flex flex-wrap gap-3"></div>
+      </div>
+
+      <!-- Probability Charts Panel -->
+      <div class="glass rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-sm font-semibold text-slate-200">Probability Distribution Visualizer</h2>
+          <div class="flex gap-1.5 text-xs">
+            <button onclick="switchChart('bar')" id="tab-bar" class="px-3 py-1 rounded-lg bg-cyan-600 text-white font-medium">Bar Graph</button>
+            <button onclick="switchChart('doughnut')" id="tab-doughnut" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Pie / Donut</button>
+            <button onclick="switchChart('line')" id="tab-line" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Histogram / Area</button>
+          </div>
+        </div>
+        <div class="h-64">
+    <canvas id="probChart"></canvas>
+</div>
+
+<div class="mt-4 border-t border-slate-700 pt-4">
+    <h3 class="text-sm font-semibold text-slate-200 mb-3">
+        Probability by Digit
+    </h3>
+
+    <div id="probabilityLegend"
+         class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+    </div>
+</div>
+      </div>
+
+      <!-- Active Learning Feedback Bar -->
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-300">
+          <span class="font-semibold text-indigo-300">Active Learning:</span> Was this prediction wrong? Save it for retraining:
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="correctLabel" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+          <button onclick="submitFeedback()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold">Flag & Save Sample</button>
+          <span id="feedbackMsg" class="text-xs text-emerald-400"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let mode = "single";
+    let lastPrediction = null;
+    let lastConfidence = 0;
+    let lastProbs = Array(10).fill(0);
+    let currentChartType = "bar";
+    let chartInstance = null;
+
+    // Register Chart.js DataLabels plugin
+    Chart.register(ChartDataLabels);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) { drawing = true; draw(e); }
+    function endDraw() { drawing = false; ctx.beginPath(); }
+    function draw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineWidth = document.getElementById("brushSize").value;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "white";
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("mousemove", draw);
+    canvas.addEventListener("mouseleave", endDraw);
+    canvas.addEventListener("touchstart", startDraw);
+    canvas.addEventListener("touchend", endDraw);
+    canvas.addEventListener("touchmove", draw);
+
+    document.getElementById("imageUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        clearCanvas();
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        runPrediction();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    function clearCanvas() {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      document.getElementById("predValue").textContent = "—";
+      document.getElementById("confValue").textContent = "—";
+      document.getElementById("entValue").textContent = "—";
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("modeSingleBtn").className = m === "single" ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white" : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300";
+      document.getElementById("modeMultiBtn").className = m === "multi" ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white" : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300";
+      document.getElementById("multiPanel").classList.toggle("hidden", m !== "multi");
+    }
+
+    async function refreshStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      const badge = document.getElementById("statusBadge");
+      if (data.model_loaded) {
+        badge.textContent = `Model Ready (${data.device.toUpperCase()})`;
+        badge.className = "px-3 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/60";
+      } else {
+        badge.textContent = "Model Missing — Run train_model.py";
+        badge.className = "px-3 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-700/60";
+      }
+      document.getElementById("feedbackBadge").textContent = `Corrections: ${data.feedback_count}`;
+    }
+
+    async function runPrediction() {
+      const payload = {
+        image_base64: canvas.toDataURL("image/png"),
+        invert: document.getElementById("invertToggle").checked,
+        noise: parseFloat(document.getElementById("noiseSlider").value),
+        blur: parseInt(document.getElementById("blurSlider").value),
+        rotation: parseFloat(document.getElementById("rotSlider").value)
+      };
+
+      const endpoint = mode === "single" ? "/api/predict" : "/api/predict_multi";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.error || data.detail) {
+        alert(data.error || data.detail);
+        return;
+      }
+
+      if (mode === "single") {
+        lastPrediction = data.prediction;
+        lastConfidence = data.confidence;
+        lastProbs = data.probabilities.map(p => +(p * 100).toFixed(2));
+        document.getElementById("predValue").textContent = data.prediction;
+        document.getElementById("confValue").textContent = (data.confidence * 100).toFixed(2) + "%";
+        document.getElementById("entValue").textContent = data.entropy;
+        document.getElementById("previewImg").src = data.preprocessed_preview;
+        document.getElementById("gradcamImg").src = data.gradcam_overlay;
+        renderChart(currentChartType);
+      } else {
+        document.getElementById("multiSequence").textContent = data.sequence;
+        const container = document.getElementById("multiCrops");
+        container.innerHTML = "";
+        data.items.forEach(item => {
+          container.innerHTML += `
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
+              <img src="${item.preview}" class="w-14 h-14 mx-auto rounded bg-black mb-1" />
+              <div class="text-sm font-bold text-cyan-300">${item.digit}</div>
+              <div class="text-[10px] text-slate-400">${(item.confidence*100).toFixed(1)}%</div>
+            </div>`;
+        });
+      }
+    }
+
+    function switchChart(type) {
+    currentChartType = type;
+
+    ["bar", "doughnut", "line"].forEach(chartType => {
+        const button = document.getElementById("tab-" + chartType);
+
+        button.className = chartType === type
+            ? "px-3 py-1 rounded-lg bg-cyan-600 text-white font-medium"
+            : "px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
+    });
+
+    renderChart(type);
+}
+
+function renderChart(type) {
+
+    const chartCanvas = document.getElementById("probChart");
+
+    if (!chartCanvas || typeof Chart === "undefined") {
+        console.error("Chart.js is unavailable.");
+        return;
+    }
+
+    if (chartInstance) {
+        chartInstance.destroy();
+        chartInstance = null;
+    }
+
+    const labels = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+    const probabilities = labels.map((_, index) => {
+        const value = Number(lastProbs[index]);
+        return Number.isFinite(value) ? value : 0;
+    });
+
+    const colors = [
+        "#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ef4444",
+        "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#3b82f6"
+    ];
+
+    const isDoughnut = type === "doughnut";
+    const isLine = type === "line";
+
+    // Update the complete probability list below the chart.
+    const legendContainer = document.getElementById("probabilityLegend");
+
+    if (legendContainer) {
+        legendContainer.innerHTML = "";
+
+        labels.forEach((digit, index) => {
+
+            const item = document.createElement("div");
+
+            item.style.cssText = `
+                display:flex;
+                align-items:center;
+                gap:8px;
+                padding:10px;
+                border:1px solid rgba(148,163,184,0.2);
+                border-radius:10px;
+                background:rgba(2,6,23,0.65);
+                min-width:0;
+            `;
+
+            const dot = document.createElement("span");
+
+            dot.style.cssText = `
+                width:11px;
+                height:11px;
+                min-width:11px;
+                border-radius:50%;
+                background:${colors[index]};
+            `;
+
+            const name = document.createElement("span");
+
+            name.style.cssText = `
+                color:#cbd5e1;
+                font-size:12px;
+                white-space:nowrap;
+            `;
+
+            name.textContent = "Digit " + digit;
+
+            const value = document.createElement("strong");
+
+            value.style.cssText = `
+                margin-left:auto;
+                color:white;
+                font-size:12px;
+                white-space:nowrap;
+            `;
+
+            value.textContent = probabilities[index].toFixed(2) + "%";
+
+            item.appendChild(dot);
+            item.appendChild(name);
+            item.appendChild(value);
+
+            legendContainer.appendChild(item);
+        });
+    }
+
+    chartInstance = new Chart(chartCanvas.getContext("2d"), {
+
+        type: type,
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Prediction Probability (%)",
+
+                data: probabilities,
+
+                backgroundColor: isLine
+                    ? "rgba(6,182,212,0.25)"
+                    : colors,
+
+                borderColor: isLine
+                    ? "#06b6d4"
+                    : isDoughnut
+                        ? "#020617"
+                        : "#64748b",
+
+                borderWidth: isDoughnut ? 3 : 1,
+
+                borderRadius: type === "bar" ? 5 : 0,
+
+                fill: isLine,
+
+                tension: 0.35,
+
+                pointRadius: isLine ? 5 : 0,
+
+                hoverOffset: isDoughnut ? 12 : 0
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            animation: {
+                duration: 700
+            },
+
+            cutout: isDoughnut ? "55%" : undefined,
+
+            plugins: {
+
+                // Use the custom legend below the chart.
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    enabled: true,
+
+                    callbacks: {
+                        label: function(context) {
+                            return "Digit " + context.label +
+                                ": " +
+                                Number(context.raw).toFixed(2) +
+                                "%";
+                        }
+                    }
+                },
+
+                datalabels: {
+
+                    display: function(context) {
+
+                        const value = Number(
+                            context.dataset.data[context.dataIndex]
+                        );
+
+                        // Prevent overlapping labels on tiny donut slices.
+                        return isDoughnut
+                            ? value >= 5
+                            : value >= 0.5;
+                    },
+
+                    color: "#ffffff",
+
+                    font: {
+                        weight: "bold",
+                        size: 11
+                    },
+
+                    textStrokeColor: "#020617",
+
+                    textStrokeWidth: 3,
+
+                    formatter: function(value) {
+                        return Number(value).toFixed(2) + "%";
+                    },
+
+                    anchor: isDoughnut ? "center" : "end",
+
+                    align: isDoughnut ? "center" : "top",
+
+                    clamp: true
+                }
+            },
+
+            scales: isDoughnut ? {} : {
+
+                y: {
+                    beginAtZero: true,
+
+                    suggestedMax: 100,
+
+                    ticks: {
+                        color: "#cbd5e1",
+
+                        callback: function(value) {
+                            return value + "%";
+                        }
+                    },
+
+                    grid: {
+                        color: "rgba(148,163,184,0.12)"
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: "#e2e8f0"
+                    },
+
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        },
+
+        plugins: typeof ChartDataLabels !== "undefined"
+            ? [ChartDataLabels]
+            : []
+    });
+}
+
+    
+
+    async function submitFeedback() {
+      if (lastPrediction === null) return;
+      const correct = parseInt(document.getElementById("correctLabel").value);
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image_base64: canvas.toDataURL("image/png"),
+          predicted_label: lastPrediction,
+          correct_label: correct,
+          confidence: lastConfidence
+        })
+      });
+      if (res.ok) {
+        document.getElementById("feedbackMsg").textContent = "Saved!";
+        setTimeout(() => document.getElementById("feedbackMsg").textContent = "", 2500);
+        refreshStatus();
+      }
+    }
+
+    renderChart("bar");
+    refreshStatus();
+  </script>
+</body>
+</html>

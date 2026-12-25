@@ -1,0 +1,3 @@
+timestamp,file_path,predicted_label,correct_label,confidence
+1798154659046,data/feedback/sample_1798154659046_true_0.png,7,0,0.9997
+1798155298117,data/feedback/sample_1798155298117_true_1.png,0,1,1.0
