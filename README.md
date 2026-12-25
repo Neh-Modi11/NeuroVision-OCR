@@ -173,13 +173,13 @@ Responsibilities:
 * Generate probability distributions.
 * Calculate Grad-CAM visualizations.
 
-## 4. System Architecture & Workflow
+ 4. System Architecture & Workflow
 
 NeuroVision-OCR follows a modular architecture that connects the
 user interface, API backend, image-processing pipeline, deep
 learning model, explainability engine, and feedback mechanism.
 
-### Overall System Workflow
+ Overall System Workflow
 
 ```mermaid
 flowchart TD
@@ -241,8 +241,7 @@ flowchart TD
 
     AG --> AH(["Updated Model After Retraining"])
 ```
-
-### Architecture Components
+ Architecture Components
 
 | Component | Technology | Responsibility |
 |---|---|---|
@@ -255,7 +254,7 @@ flowchart TD
 | Active Learning | Python, FastAPI | Collecting user corrections |
 | Model Training | PyTorch | Training and retraining the CNN |
 
-### Recognition Process
+ Recognition Process
 
 1. The user draws a digit or uploads an image.
 2. The frontend sends the image and selected processing settings to the backend.
@@ -268,7 +267,7 @@ flowchart TD
 9. The backend returns the results to the frontend.
 10. The dashboard displays the prediction, probability charts and explainability visualization.
 
-### Active Learning Process
+ Active Learning Process
 
 When a prediction is incorrect, the user can select the correct digit and submit feedback.
 
