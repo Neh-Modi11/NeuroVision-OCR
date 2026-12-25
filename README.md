@@ -396,46 +396,39 @@ Entropy complements the confidence score when analyzing model predictions.
 
 ⸻
 
-10. Project Directory Structure
+ 10. Project Directory Structure
 
+```text
 NeuroVision-OCR/
 │
-├── data/
-│   └── feedback/
-│       ├── corrections.csv
-│       └── sample_*.png
-│
-├── models/
-│   └── digit_cnn.pt
-│
+├── data/                 # Dataset storage
+├── models/               # Trained CNN model checkpoints
+├── screenshots/          # Application screenshots
 ├── static/
-│   └── index.html
+│   └── index.html        # Web application frontend
 │
-├── app.py
-│
-├── model.py
-│
-├── train_model.py
-│
-├── requirements.txt
-│
-├── README.md
-│
-└── .gitignore
+├── app.py                # FastAPI backend and API endpoints
+├── model.py              # CNN architecture and Grad-CAM
+├── train_model.py        # Model training pipeline
+├── requirements.txt      # Python dependencies
+├── README.md             # Project documentation
+└── .gitignore            # Git ignored files
+```
 
-File Descriptions
+ File Descriptions
 
-File / Folder	Description
-app.py	FastAPI backend, image processing, prediction APIs and feedback storage
-model.py	CNN architecture and Grad-CAM implementation
-train_model.py	MNIST dataset loading, CNN training and model saving
-requirements.txt	Required Python dependencies
-static/index.html	Complete frontend interface
-models/	Stores trained CNN model checkpoints
-data/	Stores downloaded dataset and feedback information
-.gitignore	Prevents unnecessary files from being tracked by Git
-README.md	Project documentation
-
+| File / Directory | Description |
+|---|---|
+| `app.py` | Handles backend operations, prediction APIs and feedback storage. |
+| `model.py` | Defines the PyTorch CNN architecture and Grad-CAM functionality. |
+| `train_model.py` | Handles dataset loading, model training and checkpoint saving. |
+| `static/index.html` | Provides the interactive web interface. |
+| `models/` | Stores trained model checkpoints. |
+| `data/` | Stores dataset-related files. |
+| `screenshots/` | Contains application screenshots and visualization examples. |
+| `requirements.txt` | Lists the required Python packages. |
+| `.gitignore` | Excludes unnecessary files from Git tracking. |
+| `README.md` | Contains project documentation and setup instructions. |
 ⸻
 
 11. Installation and Setup Guide
