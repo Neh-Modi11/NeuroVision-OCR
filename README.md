@@ -173,61 +173,108 @@ Responsibilities:
 * Generate probability distributions.
 * Calculate Grad-CAM visualizations.
 
-4. Data and Storage Layer
+## 4. System Architecture & Workflow
 
-The application uses local storage for:
+NeuroVision-OCR follows a modular architecture that connects the
+user interface, API backend, image-processing pipeline, deep
+learning model, explainability engine, and feedback mechanism.
 
-* MNIST dataset files.
-* Trained model checkpoints.
-* User feedback images.
-* Correction metadata.
+### Overall System Workflow
 
-System Workflow
+```mermaid
+flowchart TD
+    A(["User"]) --> B["Draw Digit or Upload Image"]
 
-          USER INPUT
-              |
-       Drawing / Upload
-              |
-              v
-       FRONTEND INTERFACE
-        HTML + JavaScript
-              |
-              v
-          FASTAPI
-         BACKEND
-              |
-              v
-       IMAGE PROCESSING
-            OpenCV
-              |
-              v
-       IMAGE PREPROCESSING
-          28 x 28
-              |
-              v
-        PYTORCH CNN
-              |
-              v
-       DIGIT CLASSIFICATION
-              |
-       +------+------+
-       |      |      |
-       v      v      v
-   Prediction Grad-CAM Probability
-   Confidence Heatmap  Charts
-       |      |      |
-       +------+------+
-              |
-              v
-        RESULT DISPLAY
-              |
-              v
-       USER FEEDBACK
-              |
-              v
-       CORRECTION STORAGE
+    B --> C["Frontend Interface<br/>HTML, Tailwind CSS, JavaScript"]
 
-⸻
+    C --> D["Apply Input Settings<br/>Noise, Blur, Rotation, Inversion"]
+
+    D --> E{"Select Recognition Mode"}
+
+    E -->|Single Digit| F["POST /api/predict"]
+    E -->|Multiple Digits| G["POST /api/predict_multi"]
+
+    F --> H["FastAPI Backend"]
+    G --> H
+
+    H --> I["Image Decoding & Validation<br/>OpenCV"]
+
+    I --> J["Image Preprocessing<br/>Grayscale, Thresholding,<br/>Resizing to 28 × 28,<br/>Normalization"]
+
+    J --> K{"Recognition Pipeline"}
+
+    K -->|Single Digit| L["PyTorch CNN Model"]
+    K -->|Multiple Digits| M["Digit Segmentation<br/>& Individual Cropping"]
+
+    M --> N["Preprocess Each Digit"]
+    N --> L
+
+    L --> O["Digit Classification"]
+    O --> P["Softmax Probability Distribution"]
+
+    P --> Q["Prediction & Confidence"]
+    P --> R["Uncertainty Calculation<br/>Entropy"]
+
+    O --> S["Grad-CAM Explainability"]
+    S --> T["Generate Saliency Heatmap"]
+
+    Q --> U["Backend JSON Response"]
+    R --> U
+    T --> U
+
+    U --> V["Frontend Result Dashboard"]
+
+    V --> W["Predicted Digit / Sequence"]
+    V --> X["Probability Distribution Charts"]
+    V --> Y["Confidence & Entropy"]
+    V --> Z["Grad-CAM Visualization"]
+
+    Z --> AA{"Is Prediction Correct?"}
+
+    AA -->|Yes| AB(["Continue Recognition"])
+    AA -->|No| AC["User Selects Correct Label"]
+
+    AC --> AD["POST /api/feedback"]
+    AD --> AE["Save Correction Sample"]
+    AE --> AF["Feedback Dataset / Storage"]
+    AF --> AG["Use Samples for Future Retraining"]
+
+    AG --> AH(["Updated Model After Retraining"])
+```
+
+### Architecture Components
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Frontend | HTML, CSS, JavaScript | Drawing, uploading and displaying results |
+| Backend | FastAPI | API endpoints and request handling |
+| Image Processing | OpenCV | Image decoding and preprocessing |
+| Deep Learning | PyTorch CNN | Handwritten digit classification |
+| Explainability | Grad-CAM | Visualizing important image regions |
+| Visualization | Chart.js | Probability distribution charts |
+| Active Learning | Python, FastAPI | Collecting user corrections |
+| Model Training | PyTorch | Training and retraining the CNN |
+
+### Recognition Process
+
+1. The user draws a digit or uploads an image.
+2. The frontend sends the image and selected processing settings to the backend.
+3. The backend decodes and preprocesses the image.
+4. The image is resized and normalized to the model's 28 × 28 input format.
+5. The CNN extracts features and predicts the digit.
+6. Softmax calculates the probability distribution across digits 0–9.
+7. The system calculates prediction confidence and uncertainty.
+8. Grad-CAM generates a heatmap explaining the model's prediction.
+9. The backend returns the results to the frontend.
+10. The dashboard displays the prediction, probability charts and explainability visualization.
+
+### Active Learning Process
+
+When a prediction is incorrect, the user can select the correct digit and submit feedback.
+
+The system saves the correction sample for future model improvement. The collected samples can subsequently be used in a separate model retraining process.
+
+**Note:** Saving feedback does not automatically retrain or update the currently loaded model.
 
 5. CNN Model Architecture
 
